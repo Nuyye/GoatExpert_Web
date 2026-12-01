@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -14,7 +15,9 @@ export default function RootLayout({ children }) {
     <html lang="id">
       <body>
         <AuthProvider>
-          <MainLayout>{children}</MainLayout>
+          <Suspense fallback={<div className="p-5 text-center">Memuat aplikasi...</div>}>
+            <MainLayout>{children}</MainLayout>
+          </Suspense>
         </AuthProvider>
       </body>
     </html>
