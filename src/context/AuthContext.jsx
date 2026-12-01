@@ -62,12 +62,12 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     await supabase.auth.signOut();
-    localStorage.removeItem("CORN_ADMIN");
+    localStorage.removeItem("GOAT_ADMIN");
     setUser(null);
     setProfile(null);
   };
 
-  const isPakar = profile?.role === "pakar";
+  const isPakar = profile?.pakar === "pakar";
 
   return (
     <AuthContext.Provider
