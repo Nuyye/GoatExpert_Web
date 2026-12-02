@@ -180,26 +180,27 @@ export default function AturanPenyakitPage() {
   };
 
   return (
-    <div className="container-fluid pb-5">
-      <div className="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <div className="container-fluid px-2 px-sm-3 px-md-4 pb-5">
+      {/* HEADER */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4 mt-2">
         <div>
-          <h2 className="fw-bold text-dark mb-1">
+          <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">
             Basis Pengetahuan &amp; Nilai CF Pakar
           </h2>
-          <p className="text-muted mb-0">
+          <p className="text-muted small mb-0">
             {isPakar
               ? "Kelola relasi penyakit–gejala dan nilai CF pakar (skala 0 – 1)."
               : "Daftar aturan diagnosis dan bobot CF pakar (Mode Lihat)."}
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm">
+        <div className="d-inline-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm align-self-start align-self-sm-auto">
           {isPakar ? (
-            <RiShieldCheckLine className="text-danger" />
+            <RiShieldCheckLine className="text-danger flex-shrink-0" />
           ) : (
-            <RiBookReadLine className="text-success" />
+            <RiBookReadLine className="text-success flex-shrink-0" />
           )}
           <span
-            className={`fw-bold small ${
+            className={`fw-bold small text-nowrap ${
               isPakar ? "text-danger" : "text-success"
             }`}
           >
@@ -210,9 +211,9 @@ export default function AturanPenyakitPage() {
 
       {/* BANNER PENANDA JIKA MASIH ADA NILAI CONTOH */}
       {adaNilaiContoh && (
-        <div className="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center gap-3 mb-4">
-          <RiAlertLine className="text-dark flex-shrink-0" size={24} />
-          <div className="small text-dark">
+        <div className="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-start align-items-sm-center gap-3 py-2 py-sm-3 px-3 px-sm-4 mb-4">
+          <RiAlertLine className="text-dark flex-shrink-0 mt-1 mt-sm-0" size={22} />
+          <div className="small text-dark lh-sm">
             <strong>Perhatian (NILAI CONTOH):</strong> Sebagian nilai{" "}
             <code>cf_pakar</code> saat ini masih menggunakan nilai contoh
             sementara (<code>is_sample = true</code>). Pakar dapat mengubah nilai
@@ -223,119 +224,111 @@ export default function AturanPenyakitPage() {
       )}
 
       <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div className="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <div className="card-header bg-white py-3 px-3 px-sm-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
           <h6 className="fw-bold m-0 text-dark">
             Daftar 45 Aturan Diagnosis Aktif
           </h6>
 
           {isPakar && (
             <button
+              type="button"
               onClick={bukaTambah}
-              className="btn btn-sm btn-success rounded-pill px-3 fw-bold d-flex align-items-center gap-2"
+              className="btn btn-sm btn-success rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1"
             >
               <RiAddLine /> Tambah Aturan Baru
             </button>
           )}
         </div>
 
-        <div className="card-body p-0">
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="bg-light">
-                <tr>
-                  <th
-                    className="py-3 ps-4 text-secondary small fw-bold"
-                    style={{ width: "100px" }}
-                  >
-                    KODE
-                  </th>
-                  <th
-                    className="py-3 text-secondary small fw-bold"
-                    style={{ width: "220px" }}
-                  >
-                    NAMA PENYAKIT
-                  </th>
-                  <th className="py-3 text-secondary small fw-bold">
-                    GEJALA TERKAIT &amp; NILAI CF PAKAR
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan="3" className="text-center py-5">
-                      Memuat aturan basis pengetahuan...
-                    </td>
-                  </tr>
-                ) : aturanList.length === 0 ? (
-                  <tr>
-                    <td colSpan="3" className="text-center py-5">
-                      Belum ada aturan.
-                    </td>
-                  </tr>
-                ) : (
-                  aturanList.map((item, index) => (
-                    <tr key={index}>
-                      <td className="ps-4">
-                        <span className="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
-                          {item.penyakit.kode}
-                        </span>
-                      </td>
-                      <td className="fw-bold text-dark">
+        <div className="card-body p-2 p-sm-3 p-md-4">
+          {loading ? (
+            <div className="text-center py-5 text-muted">
+              Memuat aturan basis pengetahuan...
+            </div>
+          ) : aturanList.length === 0 ? (
+            <div className="text-center py-5 text-muted">
+              Belum ada aturan.
+            </div>
+          ) : (
+            <div className="d-flex flex-column gap-3">
+              {aturanList.map((item, index) => (
+                <div
+                  key={index}
+                  className="border rounded-4 p-3 p-sm-4 bg-white shadow-sm"
+                >
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <span className="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold">
+                        {item.penyakit.kode}
+                      </span>
+                      <h6 className="fw-bold text-dark m-0 fs-6">
                         {item.penyakit.nama}
-                      </td>
-                      <td className="py-3">
-                        <div className="d-flex flex-wrap gap-2">
-                          {item.gejalaList.map((g, idx) => (
-                            <div
-                              key={idx}
-                              className="d-flex align-items-center gap-2 bg-light border px-3 py-1 rounded-pill small text-dark shadow-sm"
-                            >
-                              <span className="fw-bold text-success">
-                                {g.kode}
-                              </span>
-                              <span>{g.nama}</span>
-                              <span className="badge bg-dark text-white rounded-pill">
-                                CF: {g.cf_pakar}
-                              </span>
-                              {g.is_sample && (
-                                <span
-                                  className="badge bg-warning text-dark rounded-pill"
-                                  title="NILAI CONTOH, ganti dengan nilai pakar"
-                                >
-                                  Contoh
-                                </span>
-                              )}
+                      </h6>
+                    </div>
+                    <span className="badge bg-light text-muted border rounded-pill">
+                      {item.gejalaList.length} Gejala
+                    </span>
+                  </div>
 
-                              {isPakar && (
-                                <>
-                                  <button
-                                    onClick={() => bukaEditCF(g)}
-                                    className="btn btn-link p-0 text-primary ms-1"
-                                    title="Ubah nilai CF Pakar"
-                                  >
-                                    <RiEditLine size={14} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleHapusRelasi(g.relasi_id)}
-                                    className="btn btn-link p-0 text-danger"
-                                    style={{ textDecoration: "none" }}
-                                    title="Hapus relasi"
-                                  >
-                                    ×
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          ))}
+                  <div className="d-flex flex-column gap-2">
+                    {item.gejalaList.map((g, idx) => (
+                      <div
+                        key={idx}
+                        className="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 bg-light border rounded-3 px-3 py-2"
+                      >
+                        <div className="d-flex align-items-start align-items-sm-center gap-2">
+                          <span className="badge bg-success flex-shrink-0 mt-0.5 mt-sm-0">
+                            {g.kode}
+                          </span>
+                          <span className="small fw-medium text-dark">
+                            {g.nama}
+                          </span>
                         </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+
+                        <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2">
+                          <div className="d-flex align-items-center gap-1.5">
+                            <span className="badge bg-dark text-white rounded-pill">
+                              CF: {g.cf_pakar}
+                            </span>
+                            {g.is_sample && (
+                              <span
+                                className="badge bg-warning text-dark rounded-pill"
+                                title="NILAI CONTOH, ganti dengan nilai pakar"
+                              >
+                                Contoh
+                              </span>
+                            )}
+                          </div>
+
+                          {isPakar && (
+                            <div className="d-flex align-items-center gap-1 ms-sm-1">
+                              <button
+                                type="button"
+                                onClick={() => bukaEditCF(g)}
+                                className="btn btn-sm bg-white border text-primary rounded-circle p-1"
+                                title="Ubah nilai CF Pakar"
+                              >
+                                <RiEditLine size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleHapusRelasi(g.relasi_id)}
+                                className="btn btn-sm bg-white border text-danger rounded-circle p-1 fw-bold"
+                                style={{ lineHeight: 1 }}
+                                title="Hapus relasi"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -349,18 +342,19 @@ export default function AturanPenyakitPage() {
             className="card border-0 shadow-lg rounded-4"
             style={{ maxWidth: "500px", width: "100%" }}
           >
-            <div className="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
-              <h5 className="fw-bold m-0">
+            <div className="card-header bg-white border-0 p-3 p-sm-4 d-flex justify-content-between align-items-center">
+              <h5 className="fw-bold m-0 fs-6 fs-sm-5">
                 {editId ? "Ubah Nilai CF Pakar" : "Tambah Aturan Gejala–Penyakit"}
               </h5>
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
                 className="btn btn-light rounded-circle p-2"
               >
                 <RiCloseLine />
               </button>
             </div>
-            <div className="card-body p-4 pt-0">
+            <div className="card-body p-3 p-sm-4 pt-0">
               <form onSubmit={handleSimpan}>
                 <div className="mb-3">
                   <label className="form-label small fw-bold text-muted">
