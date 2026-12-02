@@ -14,12 +14,16 @@ import {
   RiBookOpenLine,
   RiListCheck2,
   RiHistoryLine,
+  RiInformationLine,
+  RiExternalLinkLine,
   RiLockPasswordLine,
   RiUserSettingsLine,
   RiLogoutBoxRLine,
   RiLoginBoxLine,
   RiCloseLine,
 } from "react-icons/ri";
+
+const KAMPUS_URL = "https://unipo.ac.id"; // Ganti jika ingin mengarah ke URL/portal spesifik
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
   const pathname = usePathname();
@@ -95,8 +99,10 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
           </Link>
 
           <button
+            type="button"
             onClick={closeSidebar}
             className="btn btn-link text-white-50 d-md-none p-0"
+            aria-label="Tutup menu navigasi"
           >
             <RiCloseLine size={24} />
           </button>
@@ -105,7 +111,7 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
         <hr className="border-secondary opacity-25 my-3" />
 
         {/* MENU NAVIGASI */}
-        <ul className="nav nav-pills flex-column mb-auto gap-2">
+        <ul className="nav nav-pills flex-column mb-auto gap-1 overflow-y-auto pe-1">
           <li className="nav-item">
             <Link
               href="/dashboard"
@@ -160,6 +166,15 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
               <RiHistoryLine size={20} /> Riwayat Konsultasi
             </Link>
           </li>
+          <li>
+            <Link
+              href="/info-kambing"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/info-kambing")}`}
+            >
+              <RiInformationLine size={20} /> Info & Jenis Kambing
+            </Link>
+          </li>
           {user && (
             <li>
               <Link
@@ -184,10 +199,21 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
           )}
         </ul>
 
-        <hr className="border-secondary opacity-25" />
+        <hr className="border-secondary opacity-25 my-2" />
 
-        {/* TOMBOL LOGIN / LOGOUT */}
-        <div className="mt-auto">
+        {/* LINK KAMPUS & TOMBOL LOGIN / LOGOUT */}
+        <div className="mt-auto d-flex flex-column gap-2">
+          <a
+            href={KAMPUS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeSidebar}
+            className="btn btn-sm btn-outline-light border-opacity-25 text-start d-flex align-items-center justify-content-between px-3 py-2 rounded-3"
+          >
+            <span>Website Kampus</span>
+            <RiExternalLinkLine size={16} />
+          </a>
+
           {user ? (
             <button
               type="button"
