@@ -170,7 +170,7 @@ export default function DiagnosisPage() {
   );
 
   return (
-    <div className="container-fluid px-2 px-md-4 pb-5">
+    <div className="container-fluid px-2 px-sm-3 px-md-4 pb-5">
       {/* CSS KHUSUS CETAK LAPORAN */}
       <style>{`
         @media print {
@@ -191,23 +191,25 @@ export default function DiagnosisPage() {
       `}</style>
 
       {/* HEADER */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-4 mt-2 no-print">
+      <div className="d-flex flex-column justify-content-between align-items-start gap-2 mb-3 mb-md-4 mt-2 no-print">
+        <div className="d-inline-flex align-items-center gap-2 bg-white px-3 py-1.5 rounded-pill shadow-sm">
+          <GiGoat className="text-success flex-shrink-0" size={18} />
+          <span className="fw-bold small text-success text-nowrap">
+            CERTAINTY FACTOR
+          </span>
+        </div>
         <div>
           <h2 className="fw-bold text-dark mb-1">Diagnosis Penyakit Kambing</h2>
-          <p className="text-muted mb-0">
+          <p className="text-muted small mb-0">
             Pilih gejala yang diamati pada kambing Kacang beserta tingkat keyakinan Anda.
           </p>
-        </div>
-        <div className="d-inline-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm">
-          <GiGoat className="text-success" size={20} />
-          <span className="fw-bold small text-success">CERTAINTY FACTOR</span>
         </div>
       </div>
 
       {/* DISCLAIMER MEDIS */}
-      <div className="alert alert-light border shadow-sm rounded-4 d-flex align-items-start align-items-sm-center gap-3 py-2 px-3 mb-4 no-print">
-        <RiAlertLine className="text-warning flex-shrink-0 mt-1 mt-sm-0" size={22} />
-        <small className="text-muted">
+      <div className="alert alert-light border shadow-sm rounded-4 d-flex align-items-start gap-2.5 py-2.5 px-3 mb-3 mb-md-4 no-print">
+        <RiAlertLine className="text-warning flex-shrink-0 mt-0.5" size={20} />
+        <small className="text-muted lh-sm">
           <strong>Catatan:</strong> Sistem ini merupakan alat bantu diagnosis awal berdasarkan gejala klinis pada kambing Kacang di SMK Salafiyah Syafi&apos;iyah dan tidak menggantikan pemeriksaan tenaga ahli / dokter hewan.
         </small>
       </div>
@@ -218,20 +220,20 @@ export default function DiagnosisPage() {
           <div className="card border-0 shadow-sm rounded-4 h-100">
             <div className="card-body p-3 p-sm-4">
               <div className="mb-3">
-                <label className="fw-bold small text-muted mb-1">
+                <label className="fw-bold small text-muted mb-1 d-block">
                   NAMA PENGGUNA (SISWA / GURU)
                 </label>
                 <input
                   type="text"
-                  className="form-control bg-light border-0"
+                  className="form-control bg-light border-0 py-2"
                   placeholder="Masukkan nama Anda..."
                   value={namaPeternak}
                   onChange={(e) => setNamaPeternak(e.target.value)}
                 />
               </div>
 
-              <label className="fw-bold small text-muted mb-2">
-                1. CARI ATAU PILIH GEJALA ({gejalaList.length} GEJALA TERSEDIA)
+              <label className="fw-bold small text-muted mb-2 d-block">
+                1. CARI ATAU PILIH GEJALA ({gejalaList.length} TERSEDIA)
               </label>
 
               {/* INPUT SEARCH + DROPDOWN */}
@@ -239,7 +241,7 @@ export default function DiagnosisPage() {
                 <input
                   type="text"
                   className="form-control bg-light border-0 py-2 px-3"
-                  placeholder="Ketik kode atau nama gejala (misal: G01, perut, diare, mata)..."
+                  placeholder="Ketik kode atau nama gejala (G01, diare)..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -253,7 +255,7 @@ export default function DiagnosisPage() {
                         <div
                           key={item.id}
                           onClick={() => handleSelectGejala(item)}
-                          className="p-2 p-sm-3 border-bottom d-flex justify-content-between align-items-center gap-2"
+                          className="p-2.5 border-bottom d-flex justify-content-between align-items-center gap-2"
                           style={{ cursor: "pointer" }}
                         >
                           <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -280,10 +282,10 @@ export default function DiagnosisPage() {
                   className="small text-success fw-bold"
                   style={{ cursor: "pointer" }}
                 >
-                  Lihat Semua Daftar {gejalaList.length || 31} Gejala (Klik untuk memilih langsung)
+                  Lihat Semua Daftar {gejalaList.length || 31} Gejala
                 </summary>
                 <div
-                  className="mt-2 p-2 bg-light rounded-3 overflow-auto d-flex flex-wrap gap-2"
+                  className="mt-2 p-2 bg-light rounded-3 overflow-auto d-flex flex-wrap gap-1.5"
                   style={{ maxHeight: "180px" }}
                 >
                   {gejalaList.map((g) => {
@@ -305,18 +307,18 @@ export default function DiagnosisPage() {
                 </div>
               </details>
 
-              <hr className="my-4 border-light" />
+              <hr className="my-3 my-sm-4 border-light" />
 
               {/* LIST GEJALA TERPILIH + PILIHAN SKALA CF USER */}
-              <div className="d-flex justify-content-between align-items-center mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-2.5">
                 <label className="fw-bold small text-muted m-0">
-                  2. TENTUKAN TINGKAT KEYAKINAN GEJALA ({selectedGejala.length} DIPILIH)
+                  2. TINGKAT KEYAKINAN ({selectedGejala.length} DIPILIH)
                 </label>
                 {selectedGejala.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setSelectedGejala([])}
-                    className="btn btn-link btn-sm text-danger p-0 text-decoration-none"
+                    className="btn btn-link btn-sm text-danger p-0 text-decoration-none fw-semibold"
                   >
                     Hapus Semua
                   </button>
@@ -330,8 +332,8 @@ export default function DiagnosisPage() {
               )}
 
               {selectedGejala.length === 0 ? (
-                <div className="text-center w-100 py-4 px-3 bg-light rounded-3 border">
-                  <small className="text-muted">
+                <div className="py-3 px-3 bg-light rounded-3 border">
+                  <small className="text-muted d-block lh-sm">
                     Belum ada gejala dipilih. Cari atau pilih gejala di atas terlebih dahulu.
                   </small>
                 </div>
@@ -340,10 +342,10 @@ export default function DiagnosisPage() {
                   {selectedGejala.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3 bg-light rounded-3 border d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-2"
+                      className="p-2.5 bg-light rounded-3 border d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-2"
                     >
                       <div className="d-flex align-items-center gap-2">
-                        <span className="badge bg-success">{item.kode}</span>
+                        <span className="badge bg-success flex-shrink-0">{item.kode}</span>
                         <span className="fw-semibold text-dark small">{item.nama}</span>
                       </div>
 
@@ -375,7 +377,7 @@ export default function DiagnosisPage() {
               )}
             </div>
 
-            <div className="card-footer bg-white border-0 p-3 p-sm-4">
+            <div className="card-footer bg-white border-0 p-3 p-sm-4 pt-0">
               <button
                 type="button"
                 onClick={prosesDiagnosis}
@@ -387,7 +389,9 @@ export default function DiagnosisPage() {
                 ) : (
                   <RiStethoscopeLine size={20} />
                 )}
-                {loading ? "Menghitung Certainty Factor..." : "PROSES DIAGNOSIS SEKARANG"}
+                <span>
+                  {loading ? "Menghitung Certainty Factor..." : "PROSES DIAGNOSIS SEKARANG"}
+                </span>
               </button>
             </div>
           </div>
@@ -537,13 +541,13 @@ export default function DiagnosisPage() {
           ) : (
             <div className="card border-0 shadow-sm rounded-4 h-100 bg-light d-flex align-items-center justify-content-center p-4 p-sm-5 text-center">
               <div>
-                <GiGoat size={56} className="text-secondary opacity-50 mb-3" />
+                <GiGoat size={52} className="text-secondary opacity-50 mb-3" />
                 <h5 className="fw-bold text-secondary">Menunggu Input Gejala</h5>
                 <p className="small text-muted mb-2">
                   Pilih minimal 1 gejala di sebelah kiri, tentukan skala keyakinan, lalu klik tombol proses.
                 </p>
                 <span className="badge bg-white text-success border rounded-pill px-3 py-2">
-                  Jumlah gejala dipilih: {selectedGejala.length}
+                  Gejala dipilih: {selectedGejala.length}
                 </span>
               </div>
             </div>
