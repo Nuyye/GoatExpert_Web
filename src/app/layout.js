@@ -1,24 +1,17 @@
-import { Suspense } from "react";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "./globals.css";
-import { AuthProvider } from "@/context/AuthContext";
-import MainLayout from "@/components/MainLayout";
+import React from 'react';
+import './globals.css';
+import { ToastProvider } from '../context/ToastContext';
 
 export const metadata = {
-  title: "GoatExpert - Sistem Pakar Diagnosis Penyakit Kambing",
-  description:
-    "Sistem Pakar Diagnosa Penyakit Kambing Menggunakan Metode Certainty Factor pada SMK Salafiyah Syafi'iyah",
+  title: 'GoatExpert - Sistem Pakar Diagnosis Penyakit Kambing',
+  description: 'Aplikasi diagnosis penyakit kambing menggunakan metode Certainty Factor',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="id">
-      <body>
-        <AuthProvider>
-          <Suspense fallback={<div className="p-5 text-center">Memuat aplikasi...</div>}>
-            <MainLayout>{children}</MainLayout>
-          </Suspense>
-        </AuthProvider>
+      <body className="bg-slate-50 text-slate-900 antialiased">
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

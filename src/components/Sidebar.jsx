@@ -1,6 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { ConfirmModal } from "./ConfirmModal";
+import { useToastContext } from "../context/ToastContext";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -23,12 +25,26 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isPakar, logout } = useAuth();
+  const [openConfirm, setOpenConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { showToast } = useToastContext();
 
-  const handleLogout = async () => {
-    if (window.confirm("Keluar dari akun Anda?")) {
+  const handleOpenLogoutModal = () => {
+    setOpenConfirm(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
       await logout();
+      setOpenConfirm(false);
       closeSidebar();
+      showToast("Anda telah keluar dari akun.", "info");
       router.push("/login");
+    } catch (err) {
+      showToast("Gagal keluar dari akun. Coba lagi.", "error");
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -38,159 +54,173 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
       : "text-white-50 hover-text-white";
 
   return (
-    <div
-      className={`d-flex flex-column flex-shrink-0 p-3 text-white fixed-top sidebar-container ${
-        isOpen ? "show" : ""
-      }`}
-      style={{
-        width: "280px",
-        height: "100vh",
-        backgroundColor: "#1e3a2a",
-        borderRight: "1px solid #ffffff10",
-        transition: "transform 0.3s ease",
-        zIndex: 1040,
-      }}
-    >
-      {/* HEADER LOGO */}
-      <div className="d-flex align-items-center justify-content-between mb-3 mt-2 px-2">
-        <Link
-          href="/dashboard"
-          className="d-flex align-items-center text-white text-decoration-none gap-3"
-          onClick={closeSidebar}
-        >
-          <div
-            className="bg-white p-2 rounded-3 d-flex align-items-center justify-content-center"
-            style={{ width: 40, height: 40 }}
-          >
-            <GiGoat className="text-success" size={24} />
-          </div>
-          <div style={{ lineHeight: "1.2" }}>
-            <span className="fs-5 fw-bold tracking-wide d-block">GoatExpert</span>
-            <span
-              className={`badge ${
-                isPakar ? "bg-danger" : user ? "bg-success" : "bg-secondary"
-              } text-white`}
-              style={{ fontSize: "9px", letterSpacing: "1px" }}
-            >
-              {isPakar ? "PAKAR (ADMIN)" : user ? "PENGGUNA" : "MODE TAMU"}
-            </span>
-          </div>
-        </Link>
-
-        <button
-          onClick={closeSidebar}
-          className="btn btn-link text-white-50 d-md-none p-0"
-        >
-          <RiCloseLine size={24} />
-        </button>
-      </div>
-
-      <hr className="border-secondary opacity-25 my-3" />
-
-      {/* MENU NAVIGASI */}
-      <ul className="nav nav-pills flex-column mb-auto gap-2">
-        <li className="nav-item">
+    <>
+      <div
+        className={`d-flex flex-column flex-shrink-0 p-3 text-white fixed-top sidebar-container ${
+          isOpen ? "show" : ""
+        }`}
+        style={{
+          width: "280px",
+          height: "100vh",
+          backgroundColor: "#1e3a2a",
+          borderRight: "1px solid #ffffff10",
+          transition: "transform 0.3s ease",
+          zIndex: 1040,
+        }}
+      >
+        {/* HEADER LOGO */}
+        <div className="d-flex align-items-center justify-content-between mb-3 mt-2 px-2">
           <Link
             href="/dashboard"
+            className="d-flex align-items-center text-white text-decoration-none gap-3"
             onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/dashboard")}`}
           >
-            <RiDashboardLine size={20} /> Dashboard
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/diagnosis"
-            onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/diagnosis")}`}
-          >
-            <RiSearchEyeLine size={20} /> Mulai Diagnosis
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/data-penyakit"
-            onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/data-penyakit")}`}
-          >
-            <RiVirusLine size={20} /> Data Penyakit
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/data-gejala"
-            onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/data-gejala")}`}
-          >
-            <RiListCheck2 size={20} /> Data Gejala
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/aturan-penyakit"
-            onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/aturan-penyakit")}`}
-          >
-            <RiBookOpenLine size={20} /> Basis Pengetahuan
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/riwayat"
-            onClick={closeSidebar}
-            className={`nav-link d-flex align-items-center gap-3 ${isActive("/riwayat")}`}
-          >
-            <RiHistoryLine size={20} /> Riwayat Konsultasi
-          </Link>
-        </li>
-        {user && (
-          <li>
-            <Link
-              href="/pengaturan"
-              onClick={closeSidebar}
-              className={`nav-link d-flex align-items-center gap-3 ${isActive("/pengaturan")}`}
+            <div
+              className="bg-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+              style={{ width: 40, height: 40 }}
             >
-              <RiLockPasswordLine size={20} /> Pengaturan Sandi
-            </Link>
-          </li>
-        )}
-        {isPakar && (
-          <li>
-            <Link
-              href="/kelola-role"
-              onClick={closeSidebar}
-              className={`nav-link d-flex align-items-center gap-3 ${isActive("/kelola-role")}`}
-            >
-              <RiUserSettingsLine size={20} /> Pengaturan Role
-            </Link>
-          </li>
-        )}
-      </ul>
+              <GiGoat className="text-success" size={24} />
+            </div>
+            <div style={{ lineHeight: "1.2" }}>
+              <span className="fs-5 fw-bold tracking-wide d-block">GoatExpert</span>
+              <span
+                className={`badge ${
+                  isPakar ? "bg-danger" : user ? "bg-success" : "bg-secondary"
+                } text-white`}
+                style={{ fontSize: "9px", letterSpacing: "1px" }}
+              >
+                {isPakar ? "PAKAR (ADMIN)" : user ? "PENGGUNA" : "MODE TAMU"}
+              </span>
+            </div>
+          </Link>
 
-      <hr className="border-secondary opacity-25" />
-
-      {/* TOMBOL LOGIN / LOGOUT */}
-      <div className="mt-auto">
-        {user ? (
           <button
-            onClick={handleLogout}
-            className="btn btn-danger w-100 text-start d-flex align-items-center gap-3 px-3 py-2 rounded-3"
-          >
-            <RiLogoutBoxRLine size={20} />
-            <strong>Keluar Akun</strong>
-          </button>
-        ) : (
-          <Link
-            href="/login"
             onClick={closeSidebar}
-            className="btn btn-warning text-dark w-100 text-start d-flex align-items-center gap-3 px-3 py-2 rounded-3 fw-bold"
+            className="btn btn-link text-white-50 d-md-none p-0"
           >
-            <RiLoginBoxLine size={20} />
-            <span>Masuk Pakar / Siswa</span>
-          </Link>
-        )}
+            <RiCloseLine size={24} />
+          </button>
+        </div>
+
+        <hr className="border-secondary opacity-25 my-3" />
+
+        {/* MENU NAVIGASI */}
+        <ul className="nav nav-pills flex-column mb-auto gap-2">
+          <li className="nav-item">
+            <Link
+              href="/dashboard"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/dashboard")}`}
+            >
+              <RiDashboardLine size={20} /> Dashboard
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/diagnosis"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/diagnosis")}`}
+            >
+              <RiSearchEyeLine size={20} /> Mulai Diagnosis
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/data-penyakit"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/data-penyakit")}`}
+            >
+              <RiVirusLine size={20} /> Data Penyakit
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/data-gejala"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/data-gejala")}`}
+            >
+              <RiListCheck2 size={20} /> Data Gejala
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/aturan-penyakit"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/aturan-penyakit")}`}
+            >
+              <RiBookOpenLine size={20} /> Basis Pengetahuan
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/riwayat"
+              onClick={closeSidebar}
+              className={`nav-link d-flex align-items-center gap-3 ${isActive("/riwayat")}`}
+            >
+              <RiHistoryLine size={20} /> Riwayat Konsultasi
+            </Link>
+          </li>
+          {user && (
+            <li>
+              <Link
+                href="/pengaturan"
+                onClick={closeSidebar}
+                className={`nav-link d-flex align-items-center gap-3 ${isActive("/pengaturan")}`}
+              >
+                <RiLockPasswordLine size={20} /> Pengaturan Sandi
+              </Link>
+            </li>
+          )}
+          {isPakar && (
+            <li>
+              <Link
+                href="/kelola-role"
+                onClick={closeSidebar}
+                className={`nav-link d-flex align-items-center gap-3 ${isActive("/kelola-role")}`}
+              >
+                <RiUserSettingsLine size={20} /> Pengaturan Role
+              </Link>
+            </li>
+          )}
+        </ul>
+
+        <hr className="border-secondary opacity-25" />
+
+        {/* TOMBOL LOGIN / LOGOUT */}
+        <div className="mt-auto">
+          {user ? (
+            <button
+              type="button"
+              onClick={handleOpenLogoutModal}
+              className="btn btn-danger w-100 text-start d-flex align-items-center gap-3 px-3 py-2 rounded-3"
+            >
+              <RiLogoutBoxRLine size={20} />
+              <strong>Keluar Akun</strong>
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              onClick={closeSidebar}
+              className="btn btn-warning text-dark w-100 text-start d-flex align-items-center gap-3 px-3 py-2 rounded-3 fw-bold"
+            >
+              <RiLoginBoxLine size={20} />
+              <span>Masuk Pakar / Siswa</span>
+            </Link>
+          )}
+        </div>
       </div>
-    </div>
+
+      <ConfirmModal
+        open={openConfirm}
+        title="Keluar dari Akun"
+        message="Keluar dari akun Anda?"
+        confirmText="Ya, Keluar"
+        cancelText="Batal"
+        loading={isLoggingOut}
+        onCancel={() => setOpenConfirm(false)}
+        onConfirm={handleConfirmLogout}
+      />
+    </>
   );
 };
 
