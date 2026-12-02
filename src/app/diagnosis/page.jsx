@@ -25,7 +25,9 @@ const SKALA_CF = [
 ];
 
 export default function DiagnosisPage() {
-  const { user, profile } = useAuth();
+  const auth = useAuth() || {};
+const user = auth.user || null;
+const profile = auth.profile || null;
 
   // Master Data dari Supabase
   const [gejalaList, setGejalaList] = useState([]);
