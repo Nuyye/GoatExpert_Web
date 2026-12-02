@@ -245,7 +245,7 @@ export default function AturanPenyakitPage() {
         </div>
       )}
 
-      {/* FILTER PENCARIAN & TOMBOL TAMBAH */}
+      {/* TOOLBAR CARI & TAMBAH */}
       <div className="card border-0 shadow-sm rounded-4 mb-3">
         <div className="card-body p-3 d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
           <div className="position-relative flex-grow-1" style={{ maxWidth: "420px" }}>
@@ -274,7 +274,7 @@ export default function AturanPenyakitPage() {
         </div>
       </div>
 
-      {/* DAFTAR ATURAN PER PENYAKIT */}
+      {/* KARTU PENYAKIT + GRID GEJALA RATA */}
       {loading ? (
         <div className="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
           Memuat aturan basis pengetahuan...
@@ -304,57 +304,56 @@ export default function AturanPenyakitPage() {
                 </span>
               </div>
 
-              <div className="card-body p-2.5 p-sm-3 d-flex flex-column gap-2">
-                {item.gejalaList.map((g, idx) => (
-                  <div
-                    key={g.relasi_id || idx}
-                    className="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 bg-light rounded-3 px-3 py-2"
-                  >
-                    <div className="d-flex align-items-start align-items-sm-center gap-2">
-                      <span className="badge bg-success flex-shrink-0 mt-0.5 mt-sm-0">
-                        {g.kode}
-                      </span>
-                      <span className="small fw-medium text-dark">
-                        {g.nama}
-                      </span>
-                    </div>
-
-                    <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 pt-1 pt-sm-0 border-top border-sm-top-0">
-                      <div className="d-flex align-items-center gap-1.5">
-                        <span className="badge bg-dark text-white rounded-pill">
-                          CF: {g.cf_pakar}
-                        </span>
-                        {g.is_sample && (
-                          <span className="badge bg-warning text-dark rounded-pill">
-                            Contoh
+              <div className="card-body p-3">
+                <div className="row row-cols-1 row-cols-md-2 g-2">
+                  {item.gejalaList.map((g, idx) => (
+                    <div key={g.relasi_id || idx} className="col">
+                      <div className="h-100 d-flex justify-content-between align-items-center gap-2 bg-light border rounded-3 px-3 py-2">
+                        <div className="d-flex align-items-center gap-2 min-w-0">
+                          <span className="badge bg-success flex-shrink-0">
+                            {g.kode}
                           </span>
-                        )}
-                      </div>
-
-                      {isPakar && (
-                        <div className="d-flex align-items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => bukaEditCF(g)}
-                            className="btn btn-sm bg-white border text-primary rounded-2 px-2 py-1 d-inline-flex align-items-center"
-                            title="Ubah nilai CF Pakar"
-                          >
-                            <RiEditLine size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleHapusRelasi(g.relasi_id)}
-                            className="btn btn-sm bg-white border text-danger rounded-2 px-2 py-1 fw-bold"
-                            style={{ lineHeight: 1.1 }}
-                            title="Hapus relasi"
-                          >
-                            ×
-                          </button>
+                          <span className="small fw-medium text-dark text-truncate">
+                            {g.nama}
+                          </span>
                         </div>
-                      )}
+
+                        <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                          <span className="badge bg-dark text-white rounded-pill">
+                            CF: {g.cf_pakar}
+                          </span>
+                          {g.is_sample && (
+                            <span className="badge bg-warning text-dark rounded-pill">
+                              Contoh
+                            </span>
+                          )}
+
+                          {isPakar && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => bukaEditCF(g)}
+                                className="btn btn-sm bg-white border text-primary rounded-2 px-1.5 py-0.5 d-inline-flex align-items-center"
+                                title="Ubah nilai CF Pakar"
+                              >
+                                <RiEditLine size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleHapusRelasi(g.relasi_id)}
+                                className="btn btn-sm bg-white border text-danger rounded-2 px-1.5 py-0.5 fw-bold"
+                                style={{ lineHeight: 1.1 }}
+                                title="Hapus relasi"
+                              >
+                                ×
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           ))}
