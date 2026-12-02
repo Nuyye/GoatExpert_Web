@@ -20,18 +20,53 @@ export function ConfirmModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]"
+      onClick={loading ? undefined : onCancel}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 1060,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px',
+        backgroundColor: 'rgba(2, 6, 23, 0.6)',
+        backdropFilter: 'blur(2px)',
+      }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl">
-        <h3 className="text-base font-bold text-slate-900">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{message}</p>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: '100%',
+          maxWidth: '384px',
+          borderRadius: '16px',
+          border: '1px solid #e2e8f0',
+          backgroundColor: '#ffffff',
+          color: '#0f172a',
+          padding: '20px',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        }}
+      >
+        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#0f172a' }}>
+          {title}
+        </h3>
+        <p style={{ marginTop: '8px', marginBottom: 0, fontSize: '14px', lineHeight: 1.5, color: '#475569' }}>
+          {message}
+        </p>
 
-        <div className="mt-5 flex items-center justify-end gap-2.5">
+        <div
+          style={{
+            marginTop: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: '10px',
+          }}
+        >
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="btn btn-light border rounded-3 px-3 py-2 fw-medium"
           >
             {cancelText}
           </button>
@@ -40,7 +75,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+            className="btn btn-danger rounded-3 px-3 py-2 fw-semibold"
           >
             {loading ? 'Memproses...' : confirmText}
           </button>
@@ -49,3 +84,14 @@ export function ConfirmModal({
     </div>
   );
 }
+  const logout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      console.error("Gagal sign out dari Supabase:", err);
+    } finally {
+      localStorage.removeItem("GOAT_ADMIN");
+      setUser(null);
+      setProfile(null);
+    }
+  };
