@@ -105,6 +105,15 @@ export default function KelolaRolePage() {
     );
   });
 
+  const renderRoleBadge = (role) =>
+    role === "pakar" ? (
+      <span className="badge bg-danger d-inline-flex align-items-center gap-1">
+        <RiShieldCheckLine /> PAKAR
+      </span>
+    ) : (
+      <span className="badge bg-success">PENGGUNA</span>
+    );
+
   if (authLoading || (!user && !authLoading) || (!isPakar && !authLoading)) {
     return (
       <div className="p-4 text-muted">
@@ -114,12 +123,12 @@ export default function KelolaRolePage() {
   }
 
   return (
-    <div className="container-fluid py-4 px-3 px-md-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div className="container-fluid py-3 py-md-4 px-2 px-sm-3 px-md-4 pb-5">
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
         <div>
-          <h3 className="fw-bold mb-1 d-flex align-items-center gap-2">
-            <RiUserSettingsLine className="text-success" />
-            Pengaturan Role Pengguna
+          <h3 className="fw-bold mb-1 fs-4 fs-md-3 d-flex align-items-center gap-2">
+            <RiUserSettingsLine className="text-success flex-shrink-0" />
+            <span>Pengaturan Role Pengguna</span>
           </h3>
           <p className="text-muted mb-0 small">
             Atur peran akun antara <strong>pengguna</strong> (mode lihat &amp; diagnosis) dan{" "}
@@ -131,7 +140,7 @@ export default function KelolaRolePage() {
           type="button"
           onClick={fetchProfiles}
           disabled={loadingData}
-          className="btn btn-outline-secondary d-flex align-items-center gap-2"
+          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 text-nowrap flex-shrink-0 px-3 py-2"
         >
           <RiRefreshLine className={loadingData ? "spin" : ""} />
           <span>Muat Ulang</span>
@@ -140,7 +149,7 @@ export default function KelolaRolePage() {
 
       {feedback && (
         <div
-          className={`alert alert-${feedback.type} alert-dismissible fade show`}
+          className={`alert alert-${feedback.type} alert-dismissible fade show small`}
           role="alert"
         >
           {feedback.message}
@@ -155,7 +164,7 @@ export default function KelolaRolePage() {
 
       <div className="card border-0 shadow-sm rounded-4">
         <div className="card-body p-3 p-md-4">
-          <div className="row g-3 align-items-center justify-content-between mb-3">
+          <div className="row g-2 g-md-3 align-items-center justify-content-between mb-3">
             <div className="col-12 col-md-6">
               <input
                 type="text"
@@ -170,7 +179,72 @@ export default function KelolaRolePage() {
             </div>
           </div>
 
-          <div className="table-responsive">
+          {/* TAMPILAN HP (< md): KARTU VERTIKAL */}
+          <div className="d-flex flex-column gap-2 d-md-none">
+            {loadingData ? (
+              <div className="border rounded-4 py-4 px-3 text-center text-muted small">
+                Mengambil data pengguna...
+              </div>
+            ) : filteredProfiles.length === 0 ? (
+              <div className="border rounded-4 py-4 px-3 text-center text-muted small">
+                Tidak ada data akun yang cocok.
+              </div>
+            ) : (
+              filteredProfiles.map((item, idx) => {
+                const isCurrentUser = item.id === user?.id;
+                const isRowUpdating = updatingId === item.id;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="card border shadow-none rounded-4 bg-light bg-opacity-50"
+                  >
+                    <div className="card-body p-3">
+                      <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <div className="fw-bold text-dark text-break">
+                          {idx + 1}. {item.nama_lengkap || "-"}
+                        </div>
+                        {isCurrentUser && (
+                          <span className="badge bg-info text-dark rounded-pill flex-shrink-0">
+                            Akun Anda
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="text-muted small text-break mb-3">
+                        {item.email}
+                      </div>
+
+                      <div className="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div className="d-flex align-items-center gap-2">
+                          <span className="small text-secondary fw-semibold">
+                            Role:
+                          </span>
+                          {renderRoleBadge(item.pakar)}
+                        </div>
+
+                        <select
+                          className="form-select form-select-sm"
+                          style={{ width: "135px" }}
+                          value={item.pakar || "pengguna"}
+                          disabled={isRowUpdating || isCurrentUser}
+                          onChange={(e) =>
+                            handleRoleChange(item, e.target.value)
+                          }
+                        >
+                          <option value="pengguna">pengguna</option>
+                          <option value="pakar">pakar</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* TAMPILAN DESKTOP / TABLET (>= md): TABEL */}
+          <div className="table-responsive d-none d-md-block">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
@@ -211,15 +285,7 @@ export default function KelolaRolePage() {
                           )}
                         </td>
                         <td>{item.email}</td>
-                        <td>
-                          {item.pakar === "pakar" ? (
-                            <span className="badge bg-danger d-inline-flex align-items-center gap-1">
-                              <RiShieldCheckLine /> PAKAR
-                            </span>
-                          ) : (
-                            <span className="badge bg-success">PENGGUNA</span>
-                          )}
-                        </td>
+                        <td>{renderRoleBadge(item.pakar)}</td>
                         <td>
                           <select
                             className="form-select form-select-sm"

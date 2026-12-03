@@ -52,22 +52,93 @@ export default function RiwayatKonsultasiPage() {
     fetchRiwayat();
   }, [user, isPakar]);
 
+  const renderBadgeDiagnosis = (utama) => {
+    if (!utama || utama.length === 0) {
+      return <span className="badge bg-secondary text-wrap text-start">Tidak terdiagnosis</span>;
+    }
+
+    return (
+      <div className="d-flex flex-wrap gap-1">
+        {utama.map((u, i) => (
+          <span
+            key={i}
+            className="badge bg-success text-wrap text-start lh-sm py-1.5 px-2"
+          >
+            {u.penyakit?.kode} - {u.penyakit?.nama}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
   return (
-    <div className="container-fluid pb-5">
-      <div className="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <div className="container-fluid px-2 px-sm-3 px-md-4 pb-5">
+      {/* HEADER */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4 mt-2">
         <div>
-          <h2 className="fw-bold text-dark mb-1">Riwayat Konsultasi</h2>
-          <p className="text-muted mb-0">
+          <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">Riwayat Konsultasi</h2>
+          <p className="text-muted small mb-0">
             Catatan hasil diagnosis penyakit kambing menggunakan Certainty Factor.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm">
+        <div className="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm flex-shrink-0">
           <RiHistoryLine className="text-success" size={20} />
-          <span className="fw-bold small text-success">{riwayatList.length} CATATAN</span>
+          <span className="fw-bold small text-success text-nowrap">
+            {riwayatList.length} CATATAN
+          </span>
         </div>
       </div>
 
-      <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
+      {/* TAMPILAN HP (< md): KARTU RINGKAS */}
+      <div className="d-flex flex-column gap-2 d-md-none">
+        {loading ? (
+          <div className="card border-0 shadow-sm rounded-4 p-4 text-center text-muted small">
+            Memuat riwayat konsultasi...
+          </div>
+        ) : riwayatList.length === 0 ? (
+          <div className="card border-0 shadow-sm rounded-4 p-4 text-center text-muted small">
+            Belum ada riwayat konsultasi tersimpan.
+          </div>
+        ) : (
+          riwayatList.map((row) => {
+            const utama =
+              row.hasil_konsultasi?.filter((h) => h.is_tertinggi) || [];
+            const persentaseUtama = utama.length > 0 ? `${utama[0].persentase}%` : "0%";
+
+            return (
+              <div key={row.id} className="card border-0 shadow-sm rounded-4">
+                <div className="card-body p-3">
+                  <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <span className="text-muted" style={{ fontSize: "12px" }}>
+                      {new Date(row.tanggal_konsultasi).toLocaleString("id-ID")}
+                    </span>
+                    <span className="fw-bold text-success small flex-shrink-0">
+                      CF: {persentaseUtama}
+                    </span>
+                  </div>
+
+                  <div className="fw-bold text-dark mb-2 text-break">
+                    {row.nama_pengguna || "Pengguna Umum"}
+                  </div>
+
+                  <div className="mb-3">{renderBadgeDiagnosis(utama)}</div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDetailAktif(row)}
+                    className="btn btn-sm btn-outline-success rounded-pill w-100 fw-bold d-inline-flex align-items-center justify-content-center gap-1"
+                  >
+                    <RiEyeLine /> Lihat Detail
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* TAMPILAN DESKTOP / TABLET (>= md): TABEL */}
+      <div className="card border-0 shadow-sm rounded-4 overflow-hidden d-none d-md-block">
         <div className="card-body p-0">
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
@@ -99,30 +170,21 @@ export default function RiwayatKonsultasiPage() {
                       row.hasil_konsultasi?.filter((h) => h.is_tertinggi) || [];
                     return (
                       <tr key={row.id}>
-                        <td className="ps-4 small text-muted">
+                        <td className="ps-4 small text-muted text-nowrap">
                           {new Date(row.tanggal_konsultasi).toLocaleString("id-ID")}
                         </td>
                         <td className="fw-semibold text-dark">
                           {row.nama_pengguna || "Pengguna Umum"}
                         </td>
-                        <td>
-                          {utama.length > 0 ? (
-                            utama.map((u, i) => (
-                              <span key={i} className="badge bg-success me-1">
-                                {u.penyakit?.kode} - {u.penyakit?.nama}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="badge bg-secondary">Tidak terdiagnosis</span>
-                          )}
-                        </td>
-                        <td className="fw-bold text-success">
+                        <td>{renderBadgeDiagnosis(utama)}</td>
+                        <td className="fw-bold text-success text-nowrap">
                           {utama.length > 0 ? `${utama[0].persentase}%` : "0%"}
                         </td>
                         <td className="text-center pe-4">
                           <button
+                            type="button"
                             onClick={() => setDetailAktif(row)}
-                            className="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold"
+                            className="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold text-nowrap"
                           >
                             <RiEyeLine className="me-1" /> Detail
                           </button>
@@ -140,32 +202,34 @@ export default function RiwayatKonsultasiPage() {
       {/* MODAL DETAIL RIWAYAT */}
       {detailAktif && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center p-3"
+          className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center p-2 p-sm-3"
           style={{ zIndex: 1050 }}
         >
           <div
             className="card border-0 shadow-lg rounded-4 overflow-hidden"
             style={{ maxWidth: "600px", width: "100%" }}
           >
-            <div className="card-header bg-success text-white p-4 d-flex justify-content-between align-items-center">
-              <div>
-                <h5 className="fw-bold mb-0">Detail Hasil Konsultasi</h5>
-                <small className="opacity-75">
+            <div className="card-header bg-success text-white p-3 p-sm-4 d-flex justify-content-between align-items-center gap-2">
+              <div className="min-w-0">
+                <h5 className="fw-bold mb-0 fs-6 fs-sm-5">Detail Hasil Konsultasi</h5>
+                <small className="opacity-75 d-block text-truncate">
                   {new Date(detailAktif.tanggal_konsultasi).toLocaleString("id-ID")}
                 </small>
               </div>
               <button
+                type="button"
                 onClick={() => setDetailAktif(null)}
-                className="btn btn-light btn-sm rounded-circle p-2"
+                className="btn btn-light btn-sm rounded-circle p-2 flex-shrink-0"
+                aria-label="Tutup modal detail"
               >
                 <RiCloseLine />
               </button>
             </div>
             <div
-              className="card-body p-4"
+              className="card-body p-3 p-sm-4"
               style={{ maxHeight: "75vh", overflowY: "auto" }}
             >
-              <p className="small text-muted mb-3">
+              <p className="small text-muted mb-3 text-break">
                 Pengguna: <strong>{detailAktif.nama_pengguna}</strong>
               </p>
 
@@ -174,12 +238,12 @@ export default function RiwayatKonsultasiPage() {
                 {detailAktif.detail_konsultasi?.map((d, idx) => (
                   <li
                     key={idx}
-                    className="list-group-item d-flex justify-content-between align-items-center"
+                    className="list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1.5"
                   >
-                    <span>
+                    <span className="text-break">
                       <strong>{d.gejala?.kode}</strong> - {d.gejala?.nama}
                     </span>
-                    <span className="badge bg-light text-dark border">
+                    <span className="badge bg-light text-dark border flex-shrink-0">
                       CF User: {d.cf_user}
                     </span>
                   </li>
@@ -196,14 +260,14 @@ export default function RiwayatKonsultasiPage() {
                     .map((h, idx) => (
                       <li
                         key={idx}
-                        className={`list-group-item d-flex justify-content-between align-items-center ${
+                        className={`list-group-item d-flex justify-content-between align-items-center gap-2 ${
                           h.is_tertinggi ? "list-group-item-success fw-bold" : ""
                         }`}
                       >
-                        <span>
+                        <span className="text-break">
                           {h.penyakit?.kode} - {h.penyakit?.nama}
                         </span>
-                        <span>{h.persentase}%</span>
+                        <span className="flex-shrink-0">{h.persentase}%</span>
                       </li>
                     ))}
                 </ul>
@@ -213,14 +277,16 @@ export default function RiwayatKonsultasiPage() {
                 </p>
               )}
 
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
                 <button
+                  type="button"
                   onClick={() => window.print()}
                   className="btn btn-outline-success rounded-pill px-4 fw-bold"
                 >
                   <RiPrinterLine className="me-1" /> Cetak
                 </button>
                 <button
+                  type="button"
                   onClick={() => setDetailAktif(null)}
                   className="btn btn-secondary rounded-pill px-4"
                 >

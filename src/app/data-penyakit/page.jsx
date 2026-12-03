@@ -124,24 +124,27 @@ export default function DataPenyakitPage() {
   };
 
   return (
-    <div className="container-fluid pb-5">
-      <div className="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <div className="container-fluid px-2 px-sm-3 px-md-4 pb-5">
+      {/* HEADER HALAMAN */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4 mt-2">
         <div>
-          <h2 className="fw-bold text-dark mb-1">Data Penyakit Kambing</h2>
-          <p className="text-muted mb-0">
+          <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">
+            Data Penyakit Kambing
+          </h2>
+          <p className="text-muted small mb-0">
             {isPakar
               ? "Kelola data penyakit kambing Kacang dan solusi penanganan (Mode Pakar)."
               : "Daftar referensi penyakit kambing Kacang (Mode Lihat)."}
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm">
+        <div className="d-inline-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm flex-shrink-0">
           {isPakar ? (
-            <RiShieldCheckLine className="text-danger" />
+            <RiShieldCheckLine className="text-danger flex-shrink-0" />
           ) : (
-            <RiVirusFill className="text-success" />
+            <RiVirusFill className="text-success flex-shrink-0" />
           )}
           <span
-            className={`fw-bold small ${
+            className={`fw-bold small text-nowrap ${
               isPakar ? "text-danger" : "text-success"
             }`}
           >
@@ -151,9 +154,9 @@ export default function DataPenyakitPage() {
       </div>
 
       <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div className="card-body p-4">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <h5 className="fw-bold mb-0 text-dark">
+        <div className="card-body p-3 p-md-4">
+          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-4">
+            <h5 className="fw-bold mb-0 text-dark fs-6 fs-sm-5">
               {mode === "tabel"
                 ? "Daftar Penyakit Kambing Terdaftar"
                 : mode === "tambah"
@@ -163,20 +166,22 @@ export default function DataPenyakitPage() {
 
             {isPakar && mode === "tabel" && (
               <button
+                type="button"
                 onClick={() => {
                   resetForm();
                   setMode("tambah");
                 }}
-                className="btn btn-warning fw-bold text-dark rounded-pill px-4 shadow-sm d-flex align-items-center gap-2"
+                className="btn btn-sm btn-warning fw-bold text-dark rounded-pill px-3 py-2 shadow-sm d-inline-flex align-items-center justify-content-center gap-1 text-nowrap flex-shrink-0"
               >
-                <RiAddLine /> Tambah Penyakit
+                <RiAddLine size={16} /> Tambah Penyakit
               </button>
             )}
 
             {mode !== "tabel" && (
               <button
+                type="button"
                 onClick={resetForm}
-                className="btn btn-light rounded-pill px-4"
+                className="btn btn-sm btn-light rounded-pill px-3 py-2 text-nowrap flex-shrink-0"
               >
                 Batal
               </button>
@@ -184,73 +189,55 @@ export default function DataPenyakitPage() {
           </div>
 
           {mode === "tabel" ? (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead className="bg-light">
-                  <tr>
-                    <th className="py-3 ps-3 rounded-start text-secondary small fw-bold">
-                      KODE
-                    </th>
-                    <th className="py-3 text-secondary small fw-bold">
-                      NAMA PENYAKIT
-                    </th>
-                    <th className="py-3 text-secondary small fw-bold">
-                      STATUS SOLUSI
-                    </th>
-                    <th
-                      className="py-3 pe-3 rounded-end text-center text-secondary small fw-bold"
-                      style={{ width: isPakar ? "190px" : "110px" }}
+            <>
+              {/* TAMPILAN HP (< md): KARTU VERTIKAL */}
+              <div className="d-flex flex-column gap-2 d-md-none">
+                {loading ? (
+                  <div className="border rounded-4 p-4 text-center text-muted small">
+                    Memuat data penyakit...
+                  </div>
+                ) : dataPenyakit.length === 0 ? (
+                  <div className="border rounded-4 p-4 text-center text-muted small">
+                    Belum ada data penyakit.
+                  </div>
+                ) : (
+                  dataPenyakit.map((item) => (
+                    <div
+                      key={item.id}
+                      className="card border shadow-none rounded-4 bg-light bg-opacity-50"
                     >
-                      AKSI
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="4" className="text-center py-5">
-                        Memuat data penyakit...
-                      </td>
-                    </tr>
-                  ) : dataPenyakit.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="text-center py-5 text-muted">
-                        Belum ada data penyakit.
-                      </td>
-                    </tr>
-                  ) : (
-                    dataPenyakit.map((item) => (
-                      <tr key={item.id}>
-                        <td className="ps-3">
-                          <span className="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                      <div className="card-body p-3">
+                        <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
+                          <span className="badge bg-success bg-opacity-10 text-success px-2.5 py-1.5 rounded-pill fw-bold">
                             {item.kode}
                           </span>
-                        </td>
-                        <td className="fw-bold text-dark">
-                          {item.nama}
+                          {item.solusi && (
+                            <span className="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1.5">
+                              Solusi Tersedia
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="fw-bold text-dark mb-1 text-break d-flex align-items-center gap-1 flex-wrap">
+                          <span>{item.nama}</span>
                           {item.foto_url && (
                             <RiImageAddLine
-                              className="ms-2 text-success"
+                              className="text-success flex-shrink-0"
                               title="Memiliki gambar penyakit"
                             />
                           )}
-                        </td>
-                        <td className="small">
-                          {item.solusi ? (
-                            <span className="badge bg-success bg-opacity-10 text-success">
-                              Sudah diisi pakar
-                            </span>
-                          ) : (
-                            <span className="badge bg-warning bg-opacity-25 text-dark">
-                              Menunggu isi pakar
-                            </span>
-                          )}
-                        </td>
-                        <td className="text-center pe-3">
+                        </div>
+
+                        {item.penyebab && (
+                          <div className="text-muted small mb-2 text-break">
+                            Penyebab: {item.penyebab}
+                          </div>
+                        )}
+
+                        <div className="d-flex align-items-center gap-2 mt-3 pt-2 border-top">
                           <Link
                             href={`/penyakit/${item.id}`}
-                            className="btn btn-sm btn-success me-2 rounded-pill px-3 py-1 fw-bold"
-                            style={{ fontSize: "0.8rem" }}
+                            className="btn btn-sm btn-success rounded-pill px-3 py-1.5 fw-bold flex-fill text-center"
                           >
                             Detail
                           </Link>
@@ -258,28 +245,126 @@ export default function DataPenyakitPage() {
                           {isPakar && (
                             <>
                               <button
+                                type="button"
                                 onClick={() => bukaEdit(item)}
-                                className="btn btn-sm btn-light text-primary me-2 rounded-circle p-2"
+                                className="btn btn-sm bg-white border text-primary rounded-circle p-2 d-inline-flex align-items-center justify-content-center"
                                 title="Edit penyakit & solusi"
+                                aria-label="Edit penyakit"
                               >
-                                <RiEditLine size={16} />
+                                <RiEditLine size={15} />
                               </button>
                               <button
+                                type="button"
                                 onClick={() => hapusData(item.id)}
-                                className="btn btn-sm btn-light text-danger rounded-circle p-2"
+                                className="btn btn-sm bg-white border text-danger rounded-circle p-2 d-inline-flex align-items-center justify-content-center"
                                 title="Hapus penyakit"
+                                aria-label="Hapus penyakit"
                               >
-                                <RiDeleteBinLine size={16} />
+                                <RiDeleteBinLine size={15} />
                               </button>
                             </>
                           )}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* TAMPILAN DESKTOP / TABLET (>= md): TABEL */}
+              <div className="table-responsive d-none d-md-block">
+                <table className="table table-hover align-middle mb-0">
+                  <thead className="bg-light">
+                    <tr>
+                      <th
+                        className="py-3 ps-3 rounded-start text-secondary small fw-bold"
+                        style={{ width: "110px" }}
+                      >
+                        KODE
+                      </th>
+                      <th className="py-3 text-secondary small fw-bold">
+                        NAMA PENYAKIT
+                      </th>
+                      <th
+                        className="py-3 pe-3 rounded-end text-center text-secondary small fw-bold"
+                        style={{ width: isPakar ? "200px" : "120px" }}
+                      >
+                        AKSI
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <tr>
+                        <td colSpan="3" className="text-center py-5">
+                          Memuat data penyakit...
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : dataPenyakit.length === 0 ? (
+                      <tr>
+                        <td colSpan="3" className="text-center py-5 text-muted">
+                          Belum ada data penyakit.
+                        </td>
+                      </tr>
+                    ) : (
+                      dataPenyakit.map((item) => (
+                        <tr key={item.id}>
+                          <td className="ps-3">
+                            <span className="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                              {item.kode}
+                            </span>
+                          </td>
+                          <td className="fw-bold text-dark">
+                            <span>{item.nama}</span>
+                            {item.foto_url && (
+                              <RiImageAddLine
+                                className="ms-2 text-success"
+                                title="Memiliki gambar penyakit"
+                              />
+                            )}
+                            {item.solusi && (
+                              <span className="badge bg-success bg-opacity-10 text-success ms-2 fw-semibold">
+                                Solusi Tersedia
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-center pe-3 text-nowrap">
+                            <Link
+                              href={`/penyakit/${item.id}`}
+                              className="btn btn-sm btn-success me-2 rounded-pill px-3 py-1 fw-bold"
+                              style={{ fontSize: "0.8rem" }}
+                            >
+                              Detail
+                            </Link>
+
+                            {isPakar && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => bukaEdit(item)}
+                                  className="btn btn-sm btn-light text-primary me-2 rounded-circle p-2"
+                                  title="Edit penyakit & solusi"
+                                >
+                                  <RiEditLine size={16} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => hapusData(item.id)}
+                                  className="btn btn-sm btn-light text-danger rounded-circle p-2"
+                                  title="Hapus penyakit"
+                                >
+                                  <RiDeleteBinLine size={16} />
+                                </button>
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : isPakar ? (
             <form onSubmit={simpanData}>
               <div className="row g-3">
@@ -383,7 +468,11 @@ export default function DataPenyakitPage() {
             <div className="text-center py-5">
               <h4 className="text-danger">Akses Ditolak</h4>
               <p>Halaman ini hanya dapat diubah oleh Pakar (Admin).</p>
-              <button onClick={resetForm} className="btn btn-secondary">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="btn btn-secondary"
+              >
                 Kembali
               </button>
             </div>

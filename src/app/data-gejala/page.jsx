@@ -90,24 +90,27 @@ export default function DataGejalaPage() {
   };
 
   return (
-    <div className="container-fluid pb-5">
-      <div className="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <div className="container-fluid px-2 px-sm-3 px-md-4 pb-5">
+      {/* HEADER HALAMAN */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4 mt-2">
         <div>
-          <h2 className="fw-bold text-dark mb-1">Data Gejala Kambing</h2>
-          <p className="text-muted mb-0">
+          <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">
+            Data Gejala Kambing
+          </h2>
+          <p className="text-muted small mb-0">
             {isPakar
               ? "Kelola kode dan deskripsi gejala klinis kambing Kacang."
               : "Daftar gejala klinis yang digunakan dalam diagnosis."}
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm">
+        <div className="d-inline-flex align-items-center gap-2 bg-white px-3 py-2 rounded-pill shadow-sm flex-shrink-0">
           {isPakar ? (
-            <RiShieldCheckLine className="text-danger" />
+            <RiShieldCheckLine className="text-danger flex-shrink-0" />
           ) : (
-            <RiListCheck2 className="text-success" />
+            <RiListCheck2 className="text-success flex-shrink-0" />
           )}
           <span
-            className={`fw-bold small ${
+            className={`fw-bold small text-nowrap ${
               isPakar ? "text-danger" : "text-success"
             }`}
           >
@@ -117,20 +120,74 @@ export default function DataGejalaPage() {
       </div>
 
       <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div className="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <div className="card-header bg-white py-3 px-3 px-sm-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
           <h6 className="fw-bold m-0 text-dark">Daftar Gejala Terdaftar</h6>
           {isPakar && (
             <button
+              type="button"
               onClick={bukaTambah}
-              className="btn btn-sm btn-warning text-dark rounded-pill px-3 fw-bold d-flex align-items-center gap-1"
+              className="btn btn-sm btn-warning text-dark rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-1 text-nowrap flex-shrink-0"
             >
-              <RiAddLine /> Tambah Gejala
+              <RiAddLine size={16} /> Tambah Gejala
             </button>
           )}
         </div>
 
-        <div className="card-body p-0">
-          <div className="table-responsive">
+        <div className="card-body p-3 p-md-0">
+          {/* TAMPILAN HP (< md): KARTU RINGKAS */}
+          <div className="d-flex flex-column gap-2 d-md-none">
+            {loading ? (
+              <div className="border rounded-4 p-4 text-center text-muted small">
+                Memuat data gejala...
+              </div>
+            ) : gejalaList.length === 0 ? (
+              <div className="border rounded-4 p-4 text-center text-muted small">
+                Belum ada data gejala.
+              </div>
+            ) : (
+              gejalaList.map((item) => (
+                <div
+                  key={item.id}
+                  className="border rounded-3 bg-light bg-opacity-50 p-3 d-flex justify-content-between align-items-center gap-2"
+                >
+                  <div className="d-flex align-items-center gap-2.5 min-w-0">
+                    <span className="badge bg-success bg-opacity-10 text-success px-2.5 py-1.5 rounded-pill fw-bold flex-shrink-0">
+                      {item.kode}
+                    </span>
+                    <span className="fw-medium text-dark small text-break">
+                      {item.nama}
+                    </span>
+                  </div>
+
+                  {isPakar && (
+                    <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => bukaEdit(item)}
+                        className="btn btn-sm bg-white border text-primary rounded-circle p-2 d-inline-flex align-items-center justify-content-center"
+                        title="Edit gejala"
+                        aria-label="Edit gejala"
+                      >
+                        <RiEditLine size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => hapusGejala(item.id)}
+                        className="btn btn-sm bg-white border text-danger rounded-circle p-2 d-inline-flex align-items-center justify-content-center"
+                        title="Hapus gejala"
+                        aria-label="Hapus gejala"
+                      >
+                        <RiDeleteBinLine size={15} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* TAMPILAN DESKTOP / TABLET (>= md): TABEL */}
+          <div className="table-responsive d-none d-md-block">
             <table className="table table-hover align-middle mb-0">
               <thead className="bg-light">
                 <tr>
@@ -179,8 +236,9 @@ export default function DataGejalaPage() {
                       </td>
                       <td className="fw-medium text-dark">{item.nama}</td>
                       {isPakar && (
-                        <td className="text-center pe-4">
+                        <td className="text-center pe-4 text-nowrap">
                           <button
+                            type="button"
                             onClick={() => bukaEdit(item)}
                             className="btn btn-sm btn-light text-primary me-2 rounded-circle p-2"
                             title="Edit gejala"
@@ -188,6 +246,7 @@ export default function DataGejalaPage() {
                             <RiEditLine size={16} />
                           </button>
                           <button
+                            type="button"
                             onClick={() => hapusGejala(item.id)}
                             className="btn btn-sm btn-light text-danger rounded-circle p-2"
                             title="Hapus gejala"
@@ -215,18 +274,20 @@ export default function DataGejalaPage() {
             className="card border-0 shadow-lg rounded-4"
             style={{ maxWidth: "460px", width: "100%" }}
           >
-            <div className="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
-              <h5 className="fw-bold m-0">
+            <div className="card-header bg-white border-0 p-3 p-sm-4 d-flex justify-content-between align-items-center">
+              <h5 className="fw-bold m-0 fs-6 fs-sm-5">
                 {idEdit ? "Edit Gejala" : "Tambah Gejala Baru"}
               </h5>
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
                 className="btn btn-light rounded-circle p-2"
+                aria-label="Tutup modal gejala"
               >
                 <RiCloseLine />
               </button>
             </div>
-            <div className="card-body p-4 pt-0">
+            <div className="card-body p-3 p-sm-4 pt-0">
               <form onSubmit={simpanGejala}>
                 <div className="mb-3">
                   <label className="form-label small fw-bold text-muted">

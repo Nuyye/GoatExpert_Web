@@ -9,7 +9,6 @@ import {
   RiCloseLine,
   RiShieldCheckLine,
   RiEditLine,
-  RiAlertLine,
   RiSearchLine,
 } from "react-icons/ri";
 
@@ -25,7 +24,6 @@ const SKALA_CF_PAKAR = [
 export default function AturanPenyakitPage() {
   const { isPakar } = useAuth();
   const [aturanList, setAturanList] = useState([]);
-  const [adaNilaiContoh, setAdaNilaiContoh] = useState(false);
   const [loading, setLoading] = useState(true);
   const [keyword, setKeyword] = useState("");
 
@@ -57,9 +55,6 @@ export default function AturanPenyakitPage() {
         .order("id", { ascending: true });
 
       if (error) throw error;
-
-      const hasSample = (data || []).some((r) => r.is_sample);
-      setAdaNilaiContoh(hasSample);
 
       const groupedData = {};
       (data || []).forEach((row) => {
@@ -232,19 +227,6 @@ export default function AturanPenyakitPage() {
         </div>
       </div>
 
-      {/* BANNER NILAI CONTOH */}
-      {adaNilaiContoh && (
-        <div className="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-start gap-2.5 py-2.5 px-3 mb-3 mb-md-4">
-          <RiAlertLine className="text-dark flex-shrink-0 mt-0.5" size={20} />
-          <div className="small text-dark lh-sm">
-            <strong>Nilai Contoh Aktif:</strong> Sebagian{" "}
-            <code>cf_pakar</code> masih memakai nilai contoh (
-            <code>is_sample = true</code>). Klik ikon edit pada gejala untuk
-            memperbarui bobot pakar.
-          </div>
-        </div>
-      )}
-
       {/* TOOLBAR CARI & TAMBAH */}
       <div className="card border-0 shadow-sm rounded-4 mb-3">
         <div className="card-body p-3 d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
@@ -308,25 +290,20 @@ export default function AturanPenyakitPage() {
                 <div className="row row-cols-1 row-cols-md-2 g-2">
                   {item.gejalaList.map((g, idx) => (
                     <div key={g.relasi_id || idx} className="col">
-                      <div className="h-100 d-flex justify-content-between align-items-center gap-2 bg-light border rounded-3 px-3 py-2">
-                        <div className="d-flex align-items-center gap-2 min-w-0">
-                          <span className="badge bg-success flex-shrink-0">
+                      <div className="h-100 d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 bg-light border rounded-3 px-3 py-2">
+                        <div className="d-flex align-items-start align-items-sm-center gap-2 min-w-0">
+                          <span className="badge bg-success flex-shrink-0 mt-0.5 mt-sm-0">
                             {g.kode}
                           </span>
-                          <span className="small fw-medium text-dark text-truncate">
+                          <span className="small fw-medium text-dark text-break">
                             {g.nama}
                           </span>
                         </div>
 
-                        <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                        <div className="d-flex align-items-center justify-content-end flex-wrap gap-1.5 flex-shrink-0">
                           <span className="badge bg-dark text-white rounded-pill">
                             CF: {g.cf_pakar}
                           </span>
-                          {g.is_sample && (
-                            <span className="badge bg-warning text-dark rounded-pill">
-                              Contoh
-                            </span>
-                          )}
 
                           {isPakar && (
                             <>
