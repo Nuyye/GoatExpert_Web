@@ -48,8 +48,17 @@ export default function DashboardPage() {
             .select("*", { count: "exact", head: true }),
           supabase
             .from("konsultasi")
-            .select("*")
-            .order("created_at", { ascending: false })
+            .select(`
+              id,
+              nama_pengguna,
+              tanggal_konsultasi,
+              hasil_konsultasi (
+                persentase,
+                is_tertinggi,
+                penyakit (kode, nama)
+              )
+            `)
+            .order("id", { ascending: false })
             .limit(4),
         ]);
 
@@ -256,38 +265,50 @@ export default function DashboardPage() {
                 <p className="text-muted small mb-0">Memuat riwayat...</p>
               ) : recentKonsultasi.length > 0 ? (
                 <div className="d-flex flex-column gap-2">
-                  {recentKonsultasi.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="fw-bold text-dark small text-truncate">
-                          {item.nama_pemilik ||
-                            item.nama_peternak ||
-                            `Sesi Konsultasi #${item.id}`}
-                        </div>
-                        <small className="text-muted d-block">
-                          {item.created_at
-                            ? new Date(item.created_at).toLocaleDateString(
-                                "id-ID",
-                                {
+                  {recentKonsultasi.map((item) => {
+                    const utama = item.hasil_konsultasi?.find(
+                      (h) => h.is_tertinggi
+                    );
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="fw-bold text-dark small text-truncate">
+                            {item.nama_pengguna || `Sesi Konsultasi #${item.id}`}
+                          </div>
+                          <small className="text-muted d-block">
+                            {item.tanggal_konsultasi
+                              ? new Date(
+                                  item.tanggal_konsultasi
+                                ).toLocaleString("id-ID", {
                                   day: "numeric",
                                   month: "short",
                                   year: "numeric",
-                                }
-                              )
-                            : "Tercatat di sistem"}
-                        </small>
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : "Tercatat di sistem"}
+                            {utama?.penyakit && (
+                              <span className="text-success fw-semibold">
+                                {" "}
+                                • {utama.penyakit.kode} - {utama.penyakit.nama} (
+                                {utama.persentase}%)
+                              </span>
+                            )}
+                          </small>
+                        </div>
+                        <Link
+                          href="/riwayat"
+                          className="btn btn-sm btn-outline-secondary rounded-pill px-3 flex-shrink-0"
+                        >
+                          Detail
+                        </Link>
                       </div>
-                      <Link
-                        href="/riwayat"
-                        className="btn btn-sm btn-outline-secondary rounded-pill px-3 flex-shrink-0"
-                      >
-                        Detail
-                      </Link>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="p-4 rounded-3 bg-light border text-center text-muted small">
