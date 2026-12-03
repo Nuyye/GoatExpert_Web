@@ -48,28 +48,36 @@ const JENIS_KAMING = [
     tipe: "Ras Lokal • Fokus Utama Sistem",
     ciri: "Tubuh relatif ringkas, telinga tegak, adaptif dengan iklim tropis dan pakan lokal. Sering menjadi acuan observasi gejala klinis.",
     catatan: "Unggul dalam daya tahan lingkungan dan reproduksi.",
+    gambar: "/images/jenis-kambing/kambing-kacang.jpg",
+    alt: "Foto Kambing Kacang ras lokal",
   },
   {
     nama: "Kambing Etawa / PE",
     tipe: "Dwiguna (Susu & Daging)",
     ciri: "Postur lebih besar dibanding Kambing Kacang, profil muka agak cembung, dan telinga panjang menggantung ke bawah.",
     catatan: "Banyak dikembangkan untuk produksi susu dan pembesaran.",
+    gambar: "/images/jenis-kambing/kambing-etawa.jpg",
+    alt: "Foto Kambing Etawa atau Peranakan Etawa",
   },
   {
     nama: "Kambing Boer",
     tipe: "Pedaging",
     ciri: "Berasal dari Afrika Selatan, badan lebar dan berotot padat, umumnya berbulu putih dengan kepala cokelat kemerahan.",
     catatan: "Dikenal punya laju pertumbuhan bobot yang tinggi.",
+    gambar: "/images/jenis-kambing/kambing-boer.jpg",
+    alt: "Foto Kambing Boer tipe pedaging",
   },
   {
     nama: "Kambing Jawa Randu",
     tipe: "Persilangan Lokal",
     ciri: "Hasil persilangan Kambing Kacang dengan Kambing Etawa, ukuran menengah dengan telinga agak panjang dan fleksibel.",
     catatan: "Populer di peternakan rakyat karena cukup adaptif.",
+    gambar: "/images/jenis-kambing/kambing-jawa-randu.jpg",
+    alt: "Foto Kambing Jawa Randu persilangan lokal",
   },
 ];
 
-function FaktaKambingCard({ item }) {
+function MediaCard({ item, titleElement: TitleTag = "h3", titleClass = "h6" }) {
   const [imgGagal, setImgGagal] = useState(false);
 
   return (
@@ -81,7 +89,7 @@ function FaktaKambingCard({ item }) {
         {!imgGagal && item.gambar ? (
           <img
             src={item.gambar}
-            alt={item.alt}
+            alt={item.alt || item.nama || item.judul}
             loading="lazy"
             className="w-100 h-100 d-block"
             style={{ objectFit: "cover" }}
@@ -91,14 +99,38 @@ function FaktaKambingCard({ item }) {
           <div className="text-center p-3 text-success-emphasis">
             <div className="small fw-semibold">Ilustrasi / Foto Kambing</div>
             <div className="text-secondary" style={{ fontSize: "12px" }}>
-              {item.alt}
+              {item.alt || item.nama || item.judul}
             </div>
           </div>
         )}
       </div>
-      <div className="card-body p-3 p-md-4">
-        <h3 className="h6 fw-bold text-dark mb-2">{item.judul}</h3>
-        <p className="text-secondary small mb-0">{item.deskripsi}</p>
+
+      <div className="card-body p-3 p-md-4 d-flex flex-column justify-content-between">
+        <div>
+          {item.tipe ? (
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <TitleTag className={`${titleClass} fw-bold text-dark mb-0`}>
+                {item.nama}
+              </TitleTag>
+              <span className="badge text-bg-light border text-secondary rounded-pill">
+                {item.tipe}
+              </span>
+            </div>
+          ) : (
+            <TitleTag className={`${titleClass} fw-bold text-dark mb-2`}>
+              {item.judul}
+            </TitleTag>
+          )}
+          <p className="text-secondary small mb-2">
+            {item.deskripsi || item.ciri}
+          </p>
+        </div>
+
+        {item.catatan && (
+          <div className="pt-2 border-top small fw-medium text-success">
+            {item.catatan}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -112,10 +144,10 @@ export default function InfoKambingPage() {
       {/* HEADER */}
       <div className="mb-4">
         <span className="badge text-bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 mb-2 d-inline-flex align-items-center gap-1">
-          <RiInformationLine /> Pusat Edukasi & Informasi Sistem
+          <RiInformationLine /> Pusat Edukasi &amp; Informasi Sistem
         </span>
         <h1 className="h3 fw-bold text-dark mb-1">
-          Fakta Kambing, Jenis Ras & Tentang GoatExpert
+          Fakta Kambing, Jenis Ras &amp; Tentang GoatExpert
         </h1>
         <p className="text-secondary mb-0">
           Ringkasan pengetahuan dasar seputar kambing, profil aplikasi sistem pakar, serta tautan resmi kampus.
@@ -152,7 +184,7 @@ export default function InfoKambingPage() {
           <div className="row g-3">
             {FAKTA_KAMING.map((item) => (
               <div key={item.judul} className="col-12 col-md-6">
-                <FaktaKambingCard item={item} />
+                <MediaCard item={item} />
               </div>
             ))}
           </div>
@@ -166,22 +198,7 @@ export default function InfoKambingPage() {
           <div className="row g-3">
             {JENIS_KAMING.map((ras) => (
               <div key={ras.nama} className="col-12 col-md-6">
-                <div className="card border-0 shadow-sm rounded-4 h-100">
-                  <div className="card-body p-3 p-md-4 d-flex flex-column justify-content-between">
-                    <div>
-                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <h3 className="h6 fw-bold text-dark mb-0">{ras.nama}</h3>
-                        <span className="badge text-bg-light border text-secondary rounded-pill">
-                          {ras.tipe}
-                        </span>
-                      </div>
-                      <p className="text-secondary small mb-2">{ras.ciri}</p>
-                    </div>
-                    <div className="pt-2 border-top small fw-medium text-success">
-                      {ras.catatan}
-                    </div>
-                  </div>
-                </div>
+                <MediaCard item={ras} />
               </div>
             ))}
           </div>
@@ -223,7 +240,7 @@ export default function InfoKambingPage() {
                     <span className="badge text-bg-success rounded-pill mb-2">
                       Tautan Institusi
                     </span>
-                    <h2 className="h5 fw-bold text-dark mb-2">Portal & Website Kampus</h2>
+                    <h2 className="h5 fw-bold text-dark mb-2">Portal &amp; Website Kampus</h2>
                     <p className="text-secondary small mb-3">
                       Kunjungi situs resmi kampus untuk informasi akademik, program studi, dan kegiatan kemahasiswaan.
                     </p>
