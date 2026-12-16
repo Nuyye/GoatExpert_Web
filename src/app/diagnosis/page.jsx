@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "@/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { hitungCF } from "@/utils/hitungCF";
+import FormMasukan from "@/components/FormMasukan";
 import {
   RiSearchEyeLine,
   RiCloseLine,
@@ -209,10 +210,10 @@ export default function DiagnosisPage() {
         </small>
       </div>
 
-      <div className="row g-3 g-lg-4">
+      <div className="row g-3 g-lg-4 align-items-start">
         {/* KOLOM KIRI: INPUT GEJALA & SKALA CF USER */}
         <div className="col-12 col-lg-7 no-print">
-          <div className="card border-0 shadow-sm rounded-4 h-100">
+          <div className="card border-0 shadow-sm rounded-4">
             <div className="card-body p-3 p-sm-4">
               <div className="mb-3">
                 <label className="fw-bold small text-muted mb-1.5 d-block">
@@ -399,10 +400,10 @@ export default function DiagnosisPage() {
           </div>
         </div>
 
-        {/* KOLOM KANAN: HASIL DIAGNOSIS & LAPORAN CETAK */}
+        {/* KOLOM KANAN: HASIL DIAGNOSIS, LAPORAN CETAK & FORM MASUKAN */}
         <div className="col-12 col-lg-5">
           {hasilDiagnosis ? (
-            <div className="card border-0 shadow rounded-4 overflow-hidden h-100 print-area">
+            <div className="card border-0 shadow rounded-4 overflow-hidden print-area">
               <div className="d-none d-print-block p-4 border-bottom text-center">
                 <h5 className="fw-bold mb-0">LAPORAN HASIL DIAGNOSIS PENYAKIT KAMBING</h5>
                 <small>Sistem Pakar GoatExpert — Certainty Factor</small>
@@ -542,7 +543,7 @@ export default function DiagnosisPage() {
               </div>
             </div>
           ) : (
-            <div className="card border-0 shadow-sm rounded-4 h-100 bg-light d-flex align-items-center justify-content-center p-4 p-sm-5 text-center">
+            <div className="card border-0 shadow-sm rounded-4 bg-light d-flex align-items-center justify-content-center p-4 p-sm-5 text-center">
               <div>
                 <GiGoat size={52} className="text-secondary opacity-50 mb-3" />
                 <h5 className="fw-bold text-secondary">Menunggu Input Gejala</h5>
@@ -555,6 +556,9 @@ export default function DiagnosisPage() {
               </div>
             </div>
           )}
+
+          {/* FORM SARAN & MASUKAN PENGGUNA */}
+          <FormMasukan defaultNama={namaPeternak} />
         </div>
       </div>
     </div>

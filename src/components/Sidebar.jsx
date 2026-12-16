@@ -18,6 +18,7 @@ import {
   RiExternalLinkLine,
   RiLockPasswordLine,
   RiUserSettingsLine,
+  RiChatQuoteLine,
   RiLogoutBoxRLine,
   RiLoginBoxLine,
   RiCloseLine,
@@ -187,15 +188,26 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
             </li>
           )}
           {isPakar && (
-            <li>
-              <Link
-                href="/kelola-role"
-                onClick={closeSidebar}
-                className={`nav-link d-flex align-items-center gap-3 ${isActive("/kelola-role")}`}
-              >
-                <RiUserSettingsLine size={20} /> Pengaturan Role
-              </Link>
-            </li>
+            <>
+              <li>
+                <Link
+                  href="/data-masukan"
+                  onClick={closeSidebar}
+                  className={`nav-link d-flex align-items-center gap-3 ${isActive("/data-masukan")}`}
+                >
+                  <RiChatQuoteLine size={20} /> Data Masukan
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/kelola-role"
+                  onClick={closeSidebar}
+                  className={`nav-link d-flex align-items-center gap-3 ${isActive("/kelola-role")}`}
+                >
+                  <RiUserSettingsLine size={20} /> Pengaturan Role
+                </Link>
+              </li>
+            </>
           )}
         </ul>
 
