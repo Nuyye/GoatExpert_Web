@@ -40,7 +40,7 @@ export default function AturanPenyakitPage() {
   const fetchAturan = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+            const { data, error } = await supabase
         .from("basis_pengetahuan")
         .select(`
           id,
@@ -49,10 +49,11 @@ export default function AturanPenyakitPage() {
           cf_pakar,
           is_sample,
           keterangan,
-          penyakit (id, kode, nama),
-          gejala (id, kode, nama)
+          penyakit:penyakit!basis_pengetahuan_penyakit_id_fkey (id, kode, nama),
+          gejala:gejala!basis_pengetahuan_gejala_id_fkey (id, kode, nama)
         `)
         .order("id", { ascending: true });
+
 
       if (error) throw error;
 

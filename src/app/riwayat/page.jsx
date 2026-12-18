@@ -22,15 +22,15 @@ export default function RiwayatKonsultasiPage() {
             nama_pengguna,
             tanggal_konsultasi,
             user_id,
-            detail_konsultasi (
+            detail_konsultasi:detail_konsultasi!detail_konsultasi_konsultasi_id_fkey (
               cf_user,
-              gejala (kode, nama)
+              gejala:gejala!detail_konsultasi_gejala_id_fkey (kode, nama)
             ),
-            hasil_konsultasi (
+            hasil_konsultasi:hasil_konsultasi!hasil_konsultasi_konsultasi_id_fkey (
               cf_akhir,
               persentase,
               is_tertinggi,
-              penyakit (kode, nama, solusi)
+              penyakit:penyakit!hasil_konsultasi_penyakit_id_fkey (kode, nama, solusi)
             )
           `)
           .order("id", { ascending: false });
