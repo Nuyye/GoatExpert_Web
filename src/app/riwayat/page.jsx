@@ -39,9 +39,24 @@ export default function RiwayatKonsultasiPage() {
           query = query.eq("user_id", user.id);
         }
 
-        const { data, error } = await query;
+        const [{ data, error }, { data: profilesData }] = await Promise.all([
+          query,
+          supabase.from("profiles").select("id, kode_unik"),
+        ]);
+
         if (error) throw error;
-        setRiwayatList(data || []);
+
+        const kodeUnikMap = {};
+        (profilesData || []).forEach((p) => {
+          kodeUnikMap[p.id] = p.kode_unik;
+        });
+
+        const formattedData = (data || []).map((row) => ({
+          ...row,
+          kode_unik: row.user_id ? kodeUnikMap[row.user_id] || null : null,
+        }));
+
+        setRiwayatList(formattedData);
       } catch (err) {
         console.error("Gagal memuat riwayat:", err.message);
       } finally {
@@ -61,7 +76,11 @@ export default function RiwayatKonsultasiPage() {
 
   const renderBadgeDiagnosis = (utama) => {
     if (!utama || utama.length === 0) {
-      return <span className="badge bg-secondary text-wrap text-start">Tidak terdiagnosis</span>;
+      return (
+        <span className="badge bg-secondary text-wrap text-start">
+          Tidak terdiagnosis
+        </span>
+      );
     }
 
     return (
@@ -90,7 +109,12 @@ export default function RiwayatKonsultasiPage() {
       <div>
         <div className="mb-3 small text-muted">
           <div>
-            <strong>Pengguna:</strong> {item.nama_pengguna || "Pengguna Umum"}
+            <strong>Pengguna:</strong> {item.nama_pengguna || "Pengguna Umum"}{" "}
+            {item.kode_unik && (
+              <span className="badge bg-success bg-opacity-10 text-success ms-1">
+                {item.kode_unik}
+              </span>
+            )}
           </div>
           <div>
             <strong>Tanggal Konsultasi:</strong>{" "}
@@ -172,7 +196,9 @@ export default function RiwayatKonsultasiPage() {
         {/* HEADER */}
         <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4 mt-2">
           <div>
-            <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">Riwayat Konsultasi</h2>
+            <h2 className="fw-bold text-dark mb-1 fs-4 fs-md-2">
+              Riwayat Konsultasi
+            </h2>
             <p className="text-muted small mb-0">
               Catatan hasil diagnosis penyakit kambing menggunakan Certainty Factor.
             </p>
@@ -199,7 +225,8 @@ export default function RiwayatKonsultasiPage() {
             riwayatList.map((row) => {
               const utama =
                 row.hasil_konsultasi?.filter((h) => h.is_tertinggi) || [];
-              const persentaseUtama = utama.length > 0 ? `${utama[0].persentase}%` : "0%";
+              const persentaseUtama =
+                utama.length > 0 ? `${utama[0].persentase}%` : "0%";
 
               return (
                 <div key={row.id} className="card border-0 shadow-sm rounded-4">
@@ -214,7 +241,12 @@ export default function RiwayatKonsultasiPage() {
                     </div>
 
                     <div className="fw-bold text-dark mb-2 text-break">
-                      {row.nama_pengguna || "Pengguna Umum"}
+                      {row.nama_pengguna || "Pengguna Umum"}{" "}
+                      {row.kode_unik && (
+                        <span className="badge bg-success bg-opacity-10 text-success ms-1 fw-semibold">
+                          {row.kode_unik}
+                        </span>
+                      )}
                     </div>
 
                     <div className="mb-3">{renderBadgeDiagnosis(utama)}</div>
@@ -240,11 +272,21 @@ export default function RiwayatKonsultasiPage() {
               <table className="table table-hover align-middle mb-0">
                 <thead className="bg-light">
                   <tr>
-                    <th className="py-3 ps-4 text-secondary small fw-bold">TANGGAL</th>
-                    <th className="py-3 text-secondary small fw-bold">PENGGUNA</th>
-                    <th className="py-3 text-secondary small fw-bold">HASIL DIAGNOSIS UTAMA</th>
-                    <th className="py-3 text-secondary small fw-bold">NILAI CF</th>
-                    <th className="py-3 pe-4 text-center text-secondary small fw-bold">AKSI</th>
+                    <th className="py-3 ps-4 text-secondary small fw-bold">
+                      TANGGAL
+                    </th>
+                    <th className="py-3 text-secondary small fw-bold">
+                      PENGGUNA
+                    </th>
+                    <th className="py-3 text-secondary small fw-bold">
+                      HASIL DIAGNOSIS UTAMA
+                    </th>
+                    <th className="py-3 text-secondary small fw-bold">
+                      NILAI CF
+                    </th>
+                    <th className="py-3 pe-4 text-center text-secondary small fw-bold">
+                      AKSI
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -263,14 +305,22 @@ export default function RiwayatKonsultasiPage() {
                   ) : (
                     riwayatList.map((row) => {
                       const utama =
-                        row.hasil_konsultasi?.filter((h) => h.is_tertinggi) || [];
+                        row.hasil_konsultasi?.filter((h) => h.is_tertinggi) ||
+                        [];
                       return (
                         <tr key={row.id}>
                           <td className="ps-4 small text-muted text-nowrap">
-                            {new Date(row.tanggal_konsultasi).toLocaleString("id-ID")}
+                            {new Date(row.tanggal_konsultasi).toLocaleString(
+                              "id-ID"
+                            )}
                           </td>
                           <td className="fw-semibold text-dark">
-                            {row.nama_pengguna || "Pengguna Umum"}
+                            {row.nama_pengguna || "Pengguna Umum"}{" "}
+                            {row.kode_unik && (
+                              <span className="badge bg-success bg-opacity-10 text-success ms-1 fw-semibold">
+                                {row.kode_unik}
+                              </span>
+                            )}
                           </td>
                           <td>{renderBadgeDiagnosis(utama)}</td>
                           <td className="fw-bold text-success text-nowrap">
@@ -307,9 +357,13 @@ export default function RiwayatKonsultasiPage() {
             >
               <div className="card-header bg-success text-white p-3 p-sm-4 d-flex justify-content-between align-items-center gap-2">
                 <div className="min-w-0">
-                  <h5 className="fw-bold mb-0 fs-6 fs-sm-5">Detail Hasil Konsultasi</h5>
+                  <h5 className="fw-bold mb-0 fs-6 fs-sm-5">
+                    Detail Hasil Konsultasi
+                  </h5>
                   <small className="opacity-75 d-block text-truncate">
-                    {new Date(detailAktif.tanggal_konsultasi).toLocaleString("id-ID")}
+                    {new Date(detailAktif.tanggal_konsultasi).toLocaleString(
+                      "id-ID"
+                    )}
                   </small>
                 </div>
                 <button
